@@ -89,3 +89,10 @@ create policy "services readable" on services for select using (true);
 create policy "own or my chair requests" on requests for select
   using (customer_id = auth.uid() or owns_barber(barber_id));
 create policy "ratings readable" on ratings for select using (true);
+
+-- Data API access (RLS still decides which rows)
+grant usage on schema public to anon, authenticated;
+grant select on shops, barbers, services, ratings to anon, authenticated;
+grant select on requests to authenticated;
+grant update (is_open) on shops to authenticated;
+grant update (accepting) on barbers to authenticated;

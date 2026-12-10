@@ -1,0 +1,15 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env = Object.fromEntries(fs.readFileSync('.env.local','utf8').trim().split('\n').map(l=>{const i=l.indexOf('=');return [l.slice(0,i),l.slice(i+1)]}));
+const mk=()=>createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+const A=mk(), barber=mk();
+await A.auth.signInAnonymously();
+const { data: ahmed } = await A.from('barbers').select('id').eq('name','Ahmed Salem').single();
+const { data: svc } = await A.from('services').select('id').eq('barber_id', ahmed.id).limit(1).single();
+const c = await A.rpc('create_request',{p_barber:ahmed.id,p_service:svc.id,p_name:'Test Turn',p_phone:'30500440'}); console.log('create', c.error?.message||'ok');
+await barber.auth.signInWithPassword({email:'barber@miqass.demo',password:'Miqass2026!'});
+console.log('accept', (await barber.rpc('accept_request',{p_id:c.data.id})).error?.message||'ok');
+console.log('call', (await barber.rpc('call_next',{p_barber:ahmed.id})).error?.message||'ok');
+const { data: mine } = await A.from('requests').select('status,turn_at').eq('id',c.data.id).single(); console.log('customer sees', JSON.stringify(mine));
+console.log('skip early (expect NOT_ALLOWED)', (await barber.rpc('skip_request',{p_id:c.data.id})).error?.message);
+console.log('cancel', (await A.rpc('cancel_request',{p_id:c.data.id})).error?.message||'ok');

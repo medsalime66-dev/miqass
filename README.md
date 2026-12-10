@@ -7,7 +7,7 @@ In Nouakchott you walk into a barbershop and wait without knowing for how long. 
 ## How it works
 1. **Customer** opens the app (no sign-up: anonymous Supabase session), picks an open shop, a barber and a service, and sends a request with name + phone.
 2. **Barber** sees the request instantly, accepts or declines.
-3. Accepted customers see "You're #N in line", updated live. The barber presses **Start** and **Finish**; the queue moves for everyone.
+3. Accepted customers see "You're #N in line", updated live. When the barber finishes a cut, the next customer is **called automatically** and gets a **5-minute countdown** to reach the chair; after that the barber can skip him. The barber presses **Start** and **Finish**; the queue moves for everyone.
 4. After the cut the customer rates the barber (1–5 stars + "help him get better next time").
 
 ## Supabase features used
@@ -15,7 +15,7 @@ In Nouakchott you walk into a barbershop and wait without knowing for how long. 
 |---|---|
 | **Database (Postgres)** | `shops`, `barbers`, `services`, `requests`, `ratings` — `supabase/migrations/0001_schema.sql` |
 | **Row Level Security** | A customer can read only his own request; a barber only his own queue. Names and phones are never visible to other customers. |
-| **Database functions** | Every queue rule is enforced in Postgres (`supabase/migrations/0002_queue_rules.sql`): one live request per customer, 2-minute cooldown after cancelling, queue capacity (5 slots, +1 per 100 cuts at ★4.5+, max 8), accept / decline / start / finish, ratings. |
+| **Database functions** | Every queue rule is enforced in Postgres (`supabase/migrations/0002_queue_rules.sql`): one live request per customer, 2-minute cooldown after cancelling, queue capacity (5 slots, +1 per 100 cuts at ★4.5+, max 8), accept / decline / start / finish, call next + 5-minute grace + skip (`0003_your_turn.sql`), ratings. |
 | **Trigger** | keeps `barbers.waiting_count` / `in_chair` in sync so everyone can watch a barber without seeing other people's requests. |
 | **Realtime** | Home, shop, queue and barber dashboard update live (`postgres_changes` on `requests`, `barbers`, `shops`). |
 | **Auth** | Anonymous sign-in for customers, email + password for barbers. |
@@ -25,7 +25,7 @@ In Nouakchott you walk into a barbershop and wait without knowing for how long. 
 - Barber: open `/barber` and sign in with `barber@miqass.demo` / `Miqass2026!` → accept, start, finish. Watch the customer screen update live.
 
 ## Tests
-`node scripts/e2e-test.mjs` runs the whole flow against the database:
+`node scripts/e2e-test.mjs` runs the whole flow against the database (`scripts/turn-test.mjs` checks the 5-minute turn):
 ```
 A create ok
 A second (expect ALREADY) ALREADY_IN_QUEUE

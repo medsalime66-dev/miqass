@@ -94,13 +94,13 @@ export default function BarberDashboard() {
       <div className="flex h-20 items-center justify-between">
         <div className="flex items-center gap-3">
           <Avatar src={me.photo_url} size={48} />
-          <div><div className="text-[18px] font-bold">{me.name}</div><div className="text-[12px] muted">{t("Chair {n} · {q}/{s} in queue", { n: me.chair_no ?? "", q: queue.length, s: me.slots })}</div></div>
+          <div><div className="text-[18px] font-bold">{t(me.name)}</div><div className="text-[12px] muted">{t("Chair {n} · {q}/{s} in queue", { n: me.chair_no ?? "", q: queue.length, s: me.slots })}</div></div>
         </div>
         <button onClick={toggle} className={`chip h-9 px-4 text-[13px] ${me.accepting ? "chip-free" : "chip-gray"}`}>{me.accepting ? `● ${t("Taking requests")}` : t("Paused")}</button>
       </div>
       {shop && shop.owner_id === uid && (
         <div className="card mb-4 flex items-center justify-between p-4">
-          <div><div className="text-[15px] font-semibold">{shop.name}</div><div className="text-[12px] muted">{t("You own this shop · customers see it {state}", { state: t(shop.is_open ? "open" : "closed") })}</div></div>
+          <div><div className="text-[15px] font-semibold">{t(shop.name)}</div><div className="text-[12px] muted">{t("You own this shop · customers see it {state}", { state: t(shop.is_open ? "open" : "closed") })}</div></div>
           <button onClick={toggleShop} role="switch" aria-checked={shop.is_open} aria-label="Shop open" className={`relative h-8 w-14 rounded-full ${shop.is_open ? "bg-[#1e1d1b]" : "bg-[#d9d4cd]"}`}>
             <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${shop.is_open ? "right-1 bg-[#c8a986]" : "left-1 bg-white"}`} />
           </button>

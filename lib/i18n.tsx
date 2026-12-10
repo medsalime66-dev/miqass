@@ -5,6 +5,17 @@ export type Lang = "en" | "ar" | "fr";
 
 // English text is the key. {x} placeholders are filled by t(key, { x }).
 const AR: Record<string, string> = {
+  "Elegance Barbers": "صالون الأناقة",
+  "Star Cuts": "حلاقة النجمة",
+  "Lion's Den": "عرين الأسد",
+  "Tevragh Zeina, behind Ksar roundabout": "تفرغ زينة، خلف دوار القصر",
+  "Madrid junction": "كرفور مدريد",
+  "Ksar": "القصر",
+  "Ahmed Salem": "أحمد سالم",
+  "Sidi Brahim": "سيدي إبراهيم",
+  "Moussa Ba": "موسى با",
+  "Khalil Sow": "خليل سو",
+  "Yacoub": "يعقوب",
   "I'm a barber": "أنا حلاق",
   "My queue →": "دوري ←",
   "Skip the wait": "لا تنتظر",
@@ -117,6 +128,11 @@ const AR: Record<string, string> = {
 };
 
 const FR: Record<string, string> = {
+  "Elegance Barbers": "Salon Élégance",
+  "Star Cuts": "Star Coupes",
+  "Lion's Den": "L'Antre du Lion",
+  "Tevragh Zeina, behind Ksar roundabout": "Tevragh Zeina, derrière le rond-point de Ksar",
+  "Madrid junction": "Carrefour Madrid",
   "I'm a barber": "Je suis barbier",
   "My queue →": "Ma file →",
   "Skip the wait": "Fini l'attente",

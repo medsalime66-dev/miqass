@@ -35,10 +35,10 @@ export default function ShopPage() {
         <div className="h-[170px] bg-cover bg-center" style={{ backgroundImage: shop ? `url(${shop.photo_url})` : undefined }} />
         <div className="p-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-[22px] font-bold tracking-tight">{shop?.name ?? " "}</h1>
+            <h1 className="text-[22px] font-bold tracking-tight">{shop ? t(shop.name) : " "}</h1>
             {shop && <span className={`chip ${shop.is_open ? "chip-free" : "chip-gray"}`}>{shop.is_open ? t("Open") : t("Closed")}</span>}
           </div>
-          <p className="mt-1 text-[13px] muted">📍 {shop?.location_text}</p>
+          <p className="mt-1 text-[13px] muted">📍 {t(shop?.location_text ?? "")}</p>
         </div>
       </div>
       <div className="mt-6 mb-3 flex items-baseline justify-between">
@@ -52,7 +52,7 @@ export default function ShopPage() {
             <div className={`card flex items-center gap-3 p-4 ${b.accepting ? "" : "opacity-60"}`}>
               <Avatar src={b.photo_url} ring={ring} />
               <div className="min-w-0 flex-1">
-                <div className="font-semibold">{b.name}</div>
+                <div className="font-semibold">{t(b.name)}</div>
                 <div className="text-[12px] muted">{t("Chair {n}", { n: b.chair_no ?? "" })} · ★ {Number(b.rating_avg).toFixed(1)} · {t("{n} cuts", { n: b.completed_count })}</div>
               </div>
               <BarberStatus b={b} />

@@ -64,8 +64,8 @@ export default function BarberPage() {
         <div className="flex items-center gap-4">
           <Avatar src={b.photo_url} size={84} ring={ring} />
           <div className="min-w-0">
-            <h1 className="text-[22px] font-bold tracking-tight">{b.name}</h1>
-            <p className="text-[13px] muted">{t("Chair {n}", { n: b.chair_no ?? "" })} · {shop?.name}</p>
+            <h1 className="text-[22px] font-bold tracking-tight">{t(b.name)}</h1>
+            <p className="text-[13px] muted">{t("Chair {n}", { n: b.chair_no ?? "" })} · {t(shop?.name ?? "")}</p>
             <div className="mt-2"><BarberStatus b={b} /></div>
           </div>
         </div>
@@ -74,10 +74,10 @@ export default function BarberPage() {
           <div><div className="text-[20px] font-bold">★ {Number(b.rating_avg).toFixed(1)}</div><div className="text-[12px] muted">{t("Rating")}</div></div>
           <div><div className="text-[20px] font-bold">{b.waiting_count}<span className="text-[14px] muted">/{b.slots}</span></div><div className="text-[12px] muted">{t("In queue")}</div></div>
         </div>
-        <p className="mt-4 text-[13px] muted">📍 {shop?.location_text}</p>
+        <p className="mt-4 text-[13px] muted">📍 {t(shop?.location_text ?? "")}</p>
       </div>
 
-      <h2 className="mt-6 mb-3 text-[17px] font-semibold">{t("Choose a service")} <span className="text-[13px] font-normal muted">· {t("{name}'s prices", { name: b.name.split(" ")[0] })}</span></h2>
+      <h2 className="mt-6 mb-3 text-[17px] font-semibold">{t("Choose a service")} <span className="text-[13px] font-normal muted">· {t("{name}'s prices", { name: t(b.name).split(" ")[0] })}</span></h2>
       <div className="card px-4 py-1">
         {services.map((s) => (
           <label key={s.id} className="flex h-[52px] cursor-pointer items-center gap-3 border-b border-[var(--line)] last:border-0">
@@ -92,7 +92,7 @@ export default function BarberPage() {
       <div className="flex flex-col gap-3">
         <input className="field" placeholder={t("Your name")} value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" />
         <input className="field" placeholder={t("Phone, e.g. 30 50 04 40")} dir="ltr" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Phone number" />
-        <p className="text-[12px] muted">🔒 {t("Only {name}'s shop sees your name and number. Other customers never do.", { name: b.name.split(" ")[0] })}</p>
+        <p className="text-[12px] muted">🔒 {t("Only {name}'s shop sees your name and number. Other customers never do.", { name: t(b.name).split(" ")[0] })}</p>
       </div>
 
       {err && <p className="mt-4 rounded-xl bg-[#fbe5e3] p-3 text-[14px] text-[#a63a33]">{err}</p>}
@@ -100,7 +100,7 @@ export default function BarberPage() {
         <b>{t("Total: {n} MRU", { n: service?.price ?? 0 })}</b><span className="text-[13px] font-semibold text-[#9a5f31]">{t("Pay at the salon")}</span>
       </div>
       <button className="btn btn-dark mt-3" disabled={busy || !pick || name.trim().length < 2 || phone.replace(/\D/g, "").length < 8} onClick={send}>
-        {busy ? t("Sending…") : t("Send request to {name}", { name: b.name.split(" ")[0] })}
+        {busy ? t("Sending…") : t("Send request to {name}", { name: t(b.name).split(" ")[0] })}
       </button>
       <p className="mt-2 text-center text-[12px] muted">{t("He accepts or declines. You can be in one queue at a time.")}</p>
     </main>

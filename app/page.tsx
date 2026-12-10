@@ -9,7 +9,8 @@ export default function Home() {
   const [shops, setShops] = useState<Shop[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [live, setLive] = useState(false);
-  const { t } = useT();
+  const { t, lang } = useT();
+  const dirDeg = lang === "ar" ? "270deg" : "90deg";
 
   useEffect(() => {
     const load = async () => {
@@ -44,7 +45,7 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="relative mt-2 h-[200px] overflow-hidden rounded-[20px] bg-cover bg-center" style={{ backgroundImage: "linear-gradient(90deg, rgba(20,16,12,.82), rgba(20,16,12,.15)), url(/img/hero.jpg)" }}>
+      <section className="relative mt-2 h-[200px] overflow-hidden rounded-[20px] bg-cover bg-center" style={{ backgroundImage: `linear-gradient(${dirDeg}, rgba(20,16,12,.85), rgba(20,16,12,.15)), url(/img/hero.jpg)` }}>
         <div className="absolute bottom-5 left-5 right-5 text-white" style={{ textShadow: "0 1px 8px rgba(0,0,0,.4)" }}>
           <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">{t("Skip the wait")}<br />{t("at the barber.")}</h1>
           <p className="mt-2 text-[14px] text-white/85">{t("Join your barber's queue from your phone. Walk in when it's your turn.")}</p>
@@ -74,8 +75,8 @@ export default function Home() {
               <div className="h-[120px] bg-cover bg-center" style={{ backgroundImage: `url(${s.photo_url})`, filter: s.is_open ? undefined : "grayscale(1)" }} />
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
-                  <div className="font-semibold">{s.name}</div>
-                  <div className="truncate text-[13px] muted">{s.location_text} · {t("{n} barbers", { n: count(s.id) })}</div>
+                  <div className="font-semibold">{t(s.name)}</div>
+                  <div className="truncate text-[13px] muted">{t(s.location_text ?? "")} · {t("{n} barbers", { n: count(s.id) })}</div>
                 </div>
                 {s.is_open ? (
                   <span className={`chip ${free(s.id) ? "chip-free" : "chip-busy"}`}>{free(s.id) ? t("{n} free now", { n: free(s.id) }) : t("All busy")}</span>

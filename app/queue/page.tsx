@@ -56,7 +56,7 @@ export default function QueuePage() {
     if (error) setMsg(friendlyError(error, t)); else setRated(true);
   }
 
-  const first = barber?.name.split(" ")[0] ?? "Your barber";
+  const first = barber ? t(barber.name).split(" ")[0] : "";
   const left = useGrace(req?.status === "accepted" ? req.turn_at : null);
 
   if (req === undefined) return <main><TopBar title="My queue" /><div className="card h-[320px] animate-pulse" /></main>;
@@ -87,7 +87,7 @@ export default function QueuePage() {
           <span className={`chip ${chipClass}`}>{chipText}</span>
           <div className="flex items-center gap-3 pt-2">
             <Avatar src={barber?.photo_url ?? null} size={48} />
-            <div className="text-left"><div className="font-semibold">{barber?.name}</div><div className="text-[12px] muted">{t("Chair {n}", { n: barber?.chair_no ?? "" })}</div></div>
+            <div className="text-left"><div className="font-semibold">{barber ? t(barber.name) : ""}</div><div className="text-[12px] muted">{t("Chair {n}", { n: barber?.chair_no ?? "" })}</div></div>
           </div>
         </div>
         <div className="my-5 border-t-2 border-dashed border-[#e6e1da]" />

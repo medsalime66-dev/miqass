@@ -1,0 +1,126 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { supabase, friendlyError, type Barber, type Request, type Service } from "@/lib/supabase";
+import { Logo } from "@/components/Header";
+import { Avatar } from "@/components/BarberStatus";
+
+export default function BarberDashboard() {
+  const [ready, setReady] = useState(false);
+  const [me, setMe] = useState<Barber | null>(null);
+  const [reqs, setReqs] = useState<Request[]>([]);
+  const [services, setServices] = useState<Record<string, Service>>({});
+  const [email, setEmail] = useState("barber@miqass.demo");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState("");
+
+  const load = useCallback(async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.is_anonymous) { setMe(null); setReady(true); return; }
+    const { data: b } = await supabase.from("barbers").select("*").eq("user_id", user.id).maybeSingle();
+    setMe(b); setReady(true);
+    if (!b) return;
+    const [r, s] = await Promise.all([
+      supabase.from("requests").select("*").eq("barber_id", b.id).in("status", ["pending", "accepted", "in_chair"]).order("created_at"),
+      supabase.from("services").select("*").eq("barber_id", b.id),
+    ]);
+    setReqs(r.data ?? []);
+    setServices(Object.fromEntries((s.data ?? []).map((x) => [x.id, x])));
+  }, []);
+
+  useEffect(() => {
+    load();
+    const ch = supabase.channel("barber-dash")
+      .on("postgres_changes", { event: "*", schema: "public", table: "requests" }, load)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [load]);
+
+  async function login() {
+    setMsg("");
+    await supabase.auth.signOut();
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) setMsg(error.message); else load();
+  }
+  async function act(fn: string, id: string) {
+    setMsg("");
+    const { error } = await supabase.rpc(fn, { p_id: id });
+    if (error) setMsg(friendlyError(error)); else load();
+  }
+  async function toggle() {
+    if (!me) return;
+    await supabase.from("barbers").update({ accepting: !me.accepting }).eq("id", me.id);
+    load();
+  }
+
+  if (!ready) return <main><div className="h-16" /><div className="card h-[300px] animate-pulse" /></main>;
+
+  if (!me)
+    return (
+      <main>
+        <div className="flex h-16 items-center"><Logo /></div>
+        <div className="card mt-4 p-5">
+          <h1 className="text-[22px] font-bold">Barber sign in</h1>
+          <p className="mt-1 text-[13px] muted">See your requests and run your queue live.</p>
+          <div className="mt-4 flex flex-col gap-3">
+            <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
+            <input className="field" type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
+            <button className="btn btn-dark" onClick={login}>Sign in</button>
+            {msg && <p className="text-[14px] text-[#a63a33]">{msg}</p>}
+            <p className="text-[12px] muted">Demo: barber@miqass.demo / Miqass2026!</p>
+          </div>
+        </div>
+      </main>
+    );
+
+  const pending = reqs.filter((r) => r.status === "pending");
+  const queue = reqs.filter((r) => r.status === "accepted").sort((a, b) => (a.accepted_at ?? "").localeCompare(b.accepted_at ?? ""));
+  const current = reqs.find((r) => r.status === "in_chair");
+  const svc = (r: Request) => services[r.service_id];
+
+  return (
+    <main>
+      <div className="flex h-20 items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Avatar src={me.photo_url} size={48} />
+          <div><div className="text-[18px] font-bold">{me.name}</div><div className="text-[12px] muted">Chair {me.chair_no} · {queue.length}/{me.slots} in queue</div></div>
+        </div>
+        <button onClick={toggle} className={`chip h-9 px-4 text-[13px] ${me.accepting ? "chip-free" : "chip-gray"}`}>{me.accepting ? "● Taking requests" : "Paused"}</button>
+      </div>
+      {msg && <p className="mb-3 rounded-xl bg-[#fbe5e3] p-3 text-[14px] text-[#a63a33]">{msg}</p>}
+
+      <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide muted">Now</h2>
+      {current ? (
+        <div className="card p-4">
+          <div className="flex items-center justify-between"><div><div className="font-semibold">{current.customer_name}</div><div className="text-[13px] muted">{svc(current)?.name} · {svc(current)?.price} MRU</div></div><span className="chip chip-busy">In the chair</span></div>
+          <button className="btn btn-dark mt-3 h-11" onClick={() => act("finish_request", current.id)}>✓ Finish</button>
+        </div>
+      ) : <div className="card p-4 text-[14px] muted">Chair is free. Start the next client.</div>}
+
+      <h2 className="mt-5 mb-2 text-[13px] font-semibold uppercase tracking-wide muted">New requests · {pending.length}</h2>
+      <div className="flex flex-col gap-3">
+        {pending.map((r) => (
+          <div key={r.id} className="card p-4 shadow-[inset_0_0_0_1.5px_#ecdcf5]">
+            <div className="flex items-center justify-between"><div><div className="font-semibold">{r.customer_name}</div><div className="text-[13px] muted">{svc(r)?.name} · {svc(r)?.price} MRU · {r.phone}</div></div><span className="chip chip-new">New</span></div>
+            <div className="mt-3 flex gap-2"><button className="btn btn-soft h-10 text-[14px]" onClick={() => act("decline_request", r.id)}>Decline</button><button className="btn btn-dark h-10 text-[14px]" onClick={() => act("accept_request", r.id)}>Accept</button></div>
+          </div>
+        ))}
+        {!pending.length && <div className="card p-4 text-[14px] muted">No new requests. They appear here instantly.</div>}
+      </div>
+
+      <h2 className="mt-5 mb-2 text-[13px] font-semibold uppercase tracking-wide muted">Waiting · {queue.length} of {me.slots}</h2>
+      <div className="card px-4 py-1">
+        {queue.map((r, i) => (
+          <div key={r.id} className="flex h-[56px] items-center gap-3 border-b border-[var(--line)] last:border-0">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f8ebe0] text-[12px] font-bold text-[#9a5f31]">{i + 1}</span>
+            <div className="flex-1"><div className="text-[15px] font-semibold">{r.customer_name}</div><div className="text-[12px] muted">{svc(r)?.name}</div></div>
+            {i === 0 && !current && <button className="chip chip-tan h-8 px-3" onClick={() => act("start_request", r.id)}>✂ Start</button>}
+          </div>
+        ))}
+        {Array.from({ length: Math.max(0, me.slots - queue.length) }).map((_, i) => (
+          <div key={`f${i}`} className="flex h-[48px] items-center gap-3 border-b border-[var(--line)] text-[13px] text-[#a19c95] last:border-0"><span className="h-7 w-7 rounded-full border-[1.5px] border-dashed border-[#d9d4cd]" />Free slot</div>
+        ))}
+      </div>
+      <button className="mt-6 w-full text-center text-[13px] muted" onClick={async () => { await supabase.auth.signOut(); load(); }}>Sign out</button>
+    </main>
+  );
+}

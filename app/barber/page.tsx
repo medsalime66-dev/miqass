@@ -77,6 +77,7 @@ export default function BarberDashboard() {
             <input className="field" type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email" />
             <input className="field" type="password" placeholder={t("Password")} value={password} onChange={(e) => setPassword(e.target.value)} aria-label="Password" />
             <button className="btn btn-dark" onClick={login}>{t("Sign in")}</button>
+            <button className="btn btn-soft" onClick={async () => { setMsg(""); await supabase.auth.signOut(); const { error } = await supabase.auth.signInWithPassword({ email: "barber@miqass.demo", password: "Miqass2026!" }); if (error) setMsg(error.message); else load(); }}>{t("Use demo account")}</button>
             {msg && <p className="text-[14px] text-[#a63a33]">{msg}</p>}
             <p className="text-[12px] muted">Demo: barber@miqass.demo / Miqass2026!</p>
           </div>

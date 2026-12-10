@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { supabase, ensureSession, type Shop, type Barber } from "@/lib/supabase";
 import { Logo } from "@/components/Header";
 import { useT } from "@/lib/i18n";
+import { Tour, TourButton, useTour } from "@/components/Tour";
 
 export default function Home() {
   const [shops, setShops] = useState<Shop[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
-  const [live, setLive] = useState(false);
+  const [live, setLive] = useState<{ barber: string; pos: number | null; status: string } | null>(null);
+  const tour = useTour();
   const { t, lang } = useT();
   const dirDeg = lang === "ar" ? "270deg" : "90deg";
 
@@ -21,13 +23,21 @@ export default function Home() {
       setShops(s.data ?? []); setBarbers(b.data ?? []);
     };
     load();
-    ensureSession()
-      .then(() => supabase.from("requests").select("id").in("status", ["pending", "accepted", "in_chair"]).limit(1))
-      .then(({ data }) => setLive(!!data?.length))
-      .catch(() => {});
+    const mine = async () => {
+      await ensureSession();
+      const { data } = await supabase.from("requests").select("barber_id,status").in("status", ["pending", "accepted", "in_chair"]).limit(1).maybeSingle();
+      if (!data) return setLive(null);
+      const [{ data: b }, { data: q }] = await Promise.all([
+        supabase.from("barbers").select("name").eq("id", data.barber_id).single(),
+        supabase.rpc("queue_snapshot", { p_barber: data.barber_id }),
+      ]);
+      setLive({ barber: b?.name ?? "", pos: q?.my_position ?? null, status: data.status });
+    };
+    mine().catch(() => {});
     const ch = supabase.channel("home")
       .on("postgres_changes", { event: "*", schema: "public", table: "barbers" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "shops" }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "requests" }, () => mine().catch(() => {}))
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, []);
@@ -40,11 +50,18 @@ export default function Home() {
       <div className="flex h-16 items-center justify-between">
         <Logo />
         <div className="flex gap-2">
-          {live && <Link href="/queue" className="chip chip-tan h-8 px-3 text-[13px]">{t("My queue →")}</Link>}
+          <TourButton onClick={tour.show} />
           <Link href="/barber" className="chip chip-gray h-8 px-3 text-[13px]">{t("I'm a barber")}</Link>
         </div>
       </div>
 
+      {live && (
+        <Link href="/queue" className="mb-3 flex items-center justify-between rounded-[16px] bg-[#1e1d1b] px-4 py-3 text-white shadow-lg">
+          <span><span className="block text-[12px] text-[#c8a986]">{t("You're in {name}'s queue", { name: t(live.barber).split(" ")[0] })}</span>
+            <b className="text-[16px]">{live.status === "pending" ? t("Waiting for him to accept") : live.status === "in_chair" ? t("You're in the chair") : t("#{n} in line", { n: live.pos ?? "–" })}</b></span>
+          <span className="flip text-[20px]" aria-hidden>→</span>
+        </Link>
+      )}
       <section className="relative mt-2 h-[200px] overflow-hidden rounded-[20px] bg-cover bg-center" style={{ backgroundImage: `linear-gradient(${dirDeg}, rgba(20,16,12,.85), rgba(20,16,12,.15)), url(/img/hero.jpg)` }}>
         <div className="absolute bottom-5 left-5 right-5 text-white" style={{ textShadow: "0 1px 8px rgba(0,0,0,.4)" }}>
           <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">{t("Skip the wait")}<br />{t("at the barber.")}</h1>
@@ -88,6 +105,7 @@ export default function Home() {
         })}
         {!shops.length && <div className="card h-[180px] animate-pulse" />}
       </div>
+      <Tour open={tour.open} close={tour.close} />
       <p className="mt-8 text-center text-[12px] muted">{t("No payment in the app — you pay at the salon after your cut.")}</p>
     </main>
   );

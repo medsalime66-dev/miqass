@@ -18,7 +18,7 @@ export default function Home() {
     const load = async () => {
       const [s, b] = await Promise.all([
         supabase.from("shops").select("*").order("is_open", { ascending: false }).order("name"),
-        supabase.from("barbers").select("*"),
+        supabase.from("barbers").select("*").eq("active", true),
       ]);
       setShops(s.data ?? []); setBarbers(b.data ?? []);
     };

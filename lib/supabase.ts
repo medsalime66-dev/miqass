@@ -24,6 +24,7 @@ const MESSAGES: Record<string, string> = {
   BAD_SERVICE: "That service isn't offered by this barber.",
   NOT_ALLOWED: "That action isn't allowed anymore.",
   CHAIR_BUSY: "Finish the current client first.",
+  INVITE_INVALID: "This invite link has expired or was already used.",
 };
 export function friendlyError(e: { message?: string } | null, t: (k: string, v?: Record<string, string | number>) => string = (k) => k): string {
   const msg = e?.message ?? "Something went wrong";

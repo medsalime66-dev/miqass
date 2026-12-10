@@ -17,7 +17,7 @@ export default function ShopPage() {
     const load = async () => {
       const [s, b] = await Promise.all([
         supabase.from("shops").select("*").eq("id", id).single(),
-        supabase.from("barbers").select("*").eq("shop_id", id).order("chair_no"),
+        supabase.from("barbers").select("*").eq("active", true).eq("shop_id", id).order("chair_no"),
       ]);
       setShop(s.data); setBarbers(b.data ?? []);
     };

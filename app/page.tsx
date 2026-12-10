@@ -55,6 +55,11 @@ export default function Home() {
         ))}
       </div>
 
+      <div className="card mt-3 flex items-center gap-3 px-4 py-3 text-[14px]">
+        <span className="relative flex h-2.5 w-2.5"><span className="absolute h-full w-full animate-ping rounded-full bg-[#2e7d4f] opacity-60" /><span className="h-2.5 w-2.5 rounded-full bg-[#2e7d4f]" /></span>
+        <span><b>{barbers.reduce((n, b) => n + b.waiting_count + (b.in_chair ? 1 : 0), 0)}</b> people in queues right now · <b>{barbers.filter((b) => b.accepting && !b.in_chair && !b.waiting_count).length}</b> barbers free</span>
+      </div>
+
       <div className="mt-6 mb-3 flex items-baseline justify-between">
         <h2 className="text-[17px] font-semibold">Barbershops near you</h2>
         <span className="text-[13px] font-semibold text-[#9a5f31]">Open first</span>

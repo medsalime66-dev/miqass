@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase, ensureSession, type Shop, type Barber } from "@/lib/supabase";
 import { Logo } from "@/components/Header";
-import { useT } from "@/lib/i18n";
+import { useT, LangSwitch } from "@/lib/i18n";
 import { Tour, TourButton, useTour } from "@/components/Tour";
 
 export default function Home() {
@@ -49,9 +49,10 @@ export default function Home() {
     <main>
       <div className="flex h-16 items-center justify-between">
         <Logo />
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <TourButton onClick={tour.show} />
           <Link href="/barber" className="chip chip-gray h-8 px-3 text-[13px]">{t("I'm a barber")}</Link>
+          <LangSwitch />
         </div>
       </div>
 

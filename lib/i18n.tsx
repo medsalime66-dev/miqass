@@ -321,13 +321,23 @@ export const useT = () => useContext(Ctx);
 
 export function LangSwitch() {
   const { lang, setLang } = useT();
-  const opts: [Lang, string][] = [["en", "EN"], ["ar", "ع"], ["fr", "FR"]];
+  const [open, setOpen] = useState(false);
+  const opts: [Lang, string, string][] = [["en", "EN", "English"], ["ar", "ع", "العربية"], ["fr", "FR", "Français"]];
+  const cur = opts.find((o) => o[0] === lang)!;
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 lg:bottom-6 lg:left-auto lg:end-6 lg:translate-x-0 rounded-full bg-[#1e1d1b] p-1 shadow-lg" role="group" aria-label="Language">
-      {opts.map(([l, label]) => (
-        <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
-          className={`h-9 min-w-11 rounded-full px-3 text-[13px] font-semibold ${lang === l ? "bg-[#c8a986] text-[#1e1d1b]" : "text-white/80"}`}>{label}</button>
-      ))}
+    <div className="relative">
+      <button onClick={() => setOpen((o) => !o)} aria-label="Language" aria-expanded={open}
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e1d1b] text-[13px] font-bold text-[#c8a986] shadow-[0_2px_10px_rgba(70,50,30,.18)]">{cur[1]}</button>
+      {open && (
+        <div className="absolute end-0 top-12 z-50 w-40 overflow-hidden rounded-[14px] bg-white p-1 shadow-[0_12px_32px_rgba(70,50,30,.18)]" role="menu">
+          {opts.map(([l, short, name]) => (
+            <button key={l} role="menuitemradio" aria-checked={lang === l} onClick={() => { setLang(l); setOpen(false); }}
+              className={`flex h-11 w-full items-center gap-3 rounded-[10px] px-3 text-[15px] ${lang === l ? "bg-[#f8ebe0] font-semibold" : "hover:bg-[#faf6f1]"}`}>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1e1d1b] text-[11px] font-bold text-[#c8a986]">{short}</span>{name}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

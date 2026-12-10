@@ -23,9 +23,8 @@ export function useTour() {
 export function TourButton({ onClick }: { onClick: () => void }) {
   const { t } = useT();
   return (
-    <button onClick={onClick} className="chip chip-gray h-8 gap-1 px-3 text-[13px]" aria-label={t("How it works")}>
-      <span aria-hidden>?</span> {t("How it works")}
-    </button>
+    <button onClick={onClick} title={t("How it works")} aria-label={t("How it works")}
+      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[16px] font-bold text-[#1e1d1b] shadow-[0_2px_10px_rgba(70,50,30,.12)]">?</button>
   );
 }
 

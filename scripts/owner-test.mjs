@@ -1,0 +1,17 @@
+import { createClient } from '@supabase/supabase-js';
+import fs from 'fs';
+const env = Object.fromEntries(fs.readFileSync('.env.local','utf8').trim().split('\n').map(l=>{const i=l.indexOf('=');return [l.slice(0,i),l.slice(i+1)]}));
+const mk=()=>createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{auth:{persistSession:false}});
+const owner=mk(), newbie=mk(), anon=mk();
+await owner.auth.signInWithPassword({email:'barber@miqass.demo',password:'Miqass2026!'});
+const { data: shop } = await owner.from('shops').select('id').eq('owner_id',(await owner.auth.getUser()).data.user.id).single();
+const tok = (await owner.rpc('create_invite',{p_shop:shop.id})).data; console.log('invite', tok ? 'ok' : 'fail');
+console.log('info', JSON.stringify((await anon.rpc('invite_info',{p_token:tok})).data));
+await anon.auth.signInAnonymously(); console.log('anon accept (expect NOT_SIGNED_IN)', (await anon.rpc('accept_invite',{p_token:tok,p_name:'X'})).error?.message);
+const email=`test${Date.now()}@miqass.demo`; await newbie.auth.signUp({email,password:'Miqass2026!'});
+const bid=(await newbie.rpc('accept_invite',{p_token:tok,p_name:'Test Barber'})); console.log('accept', bid.error?.message||'ok');
+console.log('reuse (expect INVITE_INVALID)', (await newbie.rpc('accept_invite',{p_token:tok,p_name:'Again'})).error?.message);
+const { data: sv } = await owner.from('services').select('id,price').eq('barber_id',bid.data).limit(1).single();
+console.log('owner sets price', (await owner.rpc('set_price',{p_service:sv.id,p_price:300})).error?.message||'ok');
+console.log('barber sets own price (expect NOT_ALLOWED)', (await newbie.rpc('set_price',{p_service:sv.id,p_price:999})).error?.message);
+console.log('remove', (await owner.rpc('remove_barber',{p_barber:bid.data})).error?.message||'ok');

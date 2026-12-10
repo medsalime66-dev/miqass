@@ -8,7 +8,8 @@ In Nouakchott you walk into a barbershop and wait without knowing for how long. 
 1. **Customer** opens the app (no sign-up: anonymous Supabase session), picks an open shop, a barber and a service, and sends a request with name + phone.
 2. **Barber** sees the request instantly, accepts or declines.
 3. Accepted customers see "You're #N in line", updated live. When the barber finishes a cut, the next customer is **called automatically** and gets a **5-minute countdown** to reach the chair; after that the barber can skip him. The barber presses **Start** and **Finish**; the queue moves for everyone.
-4. After the cut the customer rates the barber (1–5 stars + "help him get better next time").
+4. **Owner** (`/owner`): opens/closes the shop, creates a **single-use invite link valid 24 h** for new barbers (`/join/<token>`), sets **each barber's prices**, removes a barber, and can add himself as a barber.
+5. After the cut the customer rates the barber (1–5 stars + "help him get better next time").
 
 ## Supabase features used
 | Feature | Where |
@@ -25,7 +26,7 @@ In Nouakchott you walk into a barbershop and wait without knowing for how long. 
 - Barber: open `/barber` and sign in with `barber@miqass.demo` / `Miqass2026!` → accept, start, finish. Watch the customer screen update live.
 
 ## Tests
-`node scripts/e2e-test.mjs` runs the whole flow against the database (`scripts/turn-test.mjs` checks the 5-minute turn):
+`node scripts/e2e-test.mjs` runs the whole flow against the database (`scripts/turn-test.mjs` checks the 5-minute turn, `scripts/owner-test.mjs` the invite link, prices and removal):
 ```
 A create ok
 A second (expect ALREADY) ALREADY_IN_QUEUE

@@ -39,5 +39,8 @@ rate ok
 B after cancel (expect COOLDOWN) COOLDOWN:120
 ```
 
+## Languages
+English, Arabic (right-to-left, IBM Plex Sans Arabic) and French — switch at the bottom of every screen.
+
 ## Stack
 Next.js 15 (App Router) · Tailwind CSS · Supabase (`@supabase/ssr`) · Vercel. Photos from Unsplash. Deployed on Vercel from `main`.

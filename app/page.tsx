@@ -10,7 +10,6 @@ export default function Home() {
   const [live, setLive] = useState(false);
 
   useEffect(() => {
-    ensureSession().catch(() => {});
     const load = async () => {
       const [s, b] = await Promise.all([
         supabase.from("shops").select("*").order("is_open", { ascending: false }).order("name"),
@@ -19,8 +18,10 @@ export default function Home() {
       setShops(s.data ?? []); setBarbers(b.data ?? []);
     };
     load();
-    supabase.from("requests").select("id").in("status", ["pending", "accepted", "in_chair"]).limit(1)
-      .then(({ data }) => setLive(!!data?.length));
+    ensureSession()
+      .then(() => supabase.from("requests").select("id").in("status", ["pending", "accepted", "in_chair"]).limit(1))
+      .then(({ data }) => setLive(!!data?.length))
+      .catch(() => {});
     const ch = supabase.channel("home")
       .on("postgres_changes", { event: "*", schema: "public", table: "barbers" }, load)
       .on("postgres_changes", { event: "*", schema: "public", table: "shops" }, load)

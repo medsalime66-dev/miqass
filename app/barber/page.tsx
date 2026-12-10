@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase, friendlyError, type Barber, type Request, type Service, type Shop } from "@/lib/supabase";
 import { Logo } from "@/components/Header";
 import { Avatar } from "@/components/BarberStatus";
+import { useGrace, mmss } from "@/components/Countdown";
 
 export default function BarberDashboard() {
   const [ready, setReady] = useState(false);
@@ -130,6 +131,8 @@ export default function BarberDashboard() {
           <div key={r.id} className="flex h-[56px] items-center gap-3 border-b border-[var(--line)] last:border-0">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f8ebe0] text-[12px] font-bold text-[#9a5f31]">{i + 1}</span>
             <div className="flex-1"><div className="text-[15px] font-semibold">{r.customer_name}</div><div className="text-[12px] muted">{svc(r)?.name}</div></div>
+            {i === 0 && <TurnBadge r={r} />}
+            {i === 0 && !r.turn_at && <button className="chip chip-gray h-8 px-3" onClick={async () => { const { error } = await supabase.rpc("call_next", { p_barber: me.id }); if (error) setMsg(friendlyError(error)); else load(); }}>📣 Call</button>}
             {i === 0 && !current && <button className="chip chip-tan h-8 px-3" onClick={() => act("start_request", r.id)}>✂ Start</button>}
           </div>
         ))}
@@ -139,5 +142,14 @@ export default function BarberDashboard() {
       </div>
       <button className="mt-6 w-full text-center text-[13px] muted" onClick={async () => { await supabase.auth.signOut(); load(); }}>Sign out</button>
     </main>
+  );
+}
+
+function TurnBadge({ r }: { r: Request }) {
+  const left = useGrace(r.turn_at);
+  if (left === null) return null;
+  if (left > 0) return <span className="chip chip-busy">Called · {mmss(left)}</span>;
+  return (
+    <button className="chip chip-red h-8 px-3" onClick={async () => { await supabase.rpc("skip_request", { p_id: r.id }); }}>Missed · Skip</button>
   );
 }

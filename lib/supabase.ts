@@ -42,5 +42,5 @@ export type Service = { id: string; barber_id: string; name: string; price: numb
 export type Request = {
   id: string; barber_id: string; service_id: string; customer_name: string; phone: string;
   status: "pending" | "accepted" | "declined" | "in_chair" | "done" | "cancelled";
-  created_at: string; accepted_at: string | null;
+  created_at: string; accepted_at: string | null; turn_at: string | null;
 };

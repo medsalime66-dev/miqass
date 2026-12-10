@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase, ensureSession, friendlyError, type Barber, type Request, type Service } from "@/lib/supabase";
 import { TopBar } from "@/components/Header";
 import { Avatar } from "@/components/BarberStatus";
+import { useGrace, mmss } from "@/components/Countdown";
 
 type Snap = { in_chair: boolean; waiting: number; slots: number; my_position: number | null };
 
@@ -54,6 +55,7 @@ export default function QueuePage() {
   }
 
   const first = barber?.name.split(" ")[0] ?? "Your barber";
+  const left = useGrace(req?.status === "accepted" ? req.turn_at : null);
 
   if (req === undefined) return <main><TopBar title="My queue" /><div className="card h-[320px] animate-pulse" /></main>;
   if (!req || req.status === "cancelled")
@@ -91,7 +93,19 @@ export default function QueuePage() {
           <div className="text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#efebe6] border-t-[#1e1d1b]" />
             <p className="mt-3 text-[14px] muted">{first} will accept or decline. This page updates by itself.</p></div>
         )}
-        {req.status === "accepted" && (
+        {req.status === "accepted" && left !== null && (
+          <div className="text-center">
+            <span className="chip chip-tan">🔔 It&apos;s your turn</span>
+            <div className="relative mx-auto mt-4 h-44 w-44 rounded-full p-2" style={{ background: `conic-gradient(#2c6b78 ${(left / 300) * 100}%, #efebe6 0)` }}>
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full bg-white">
+                <span className="text-[44px] font-bold tracking-tight">{mmss(left)}</span><span className="text-[12px] muted">left to arrive</span>
+              </div>
+            </div>
+            <p className="mt-4 text-[15px] font-semibold">{first} is ready for you</p>
+            <p className="mt-1 text-[13px] muted">Get to Chair {barber?.chair_no} within 5 minutes, or your spot goes to the next customer.</p>
+          </div>
+        )}
+        {req.status === "accepted" && left === null && (
           <div className="text-center">
             <div className="text-[12px] muted">Your place in line</div>
             <div className="text-[72px] font-bold leading-none tracking-tight">{pos ?? "–"}</div>

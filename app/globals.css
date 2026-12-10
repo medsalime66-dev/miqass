@@ -20,3 +20,7 @@ body { -webkit-font-smoothing: antialiased; }
 .field { height:52px; border-radius:12px; background:#fff; border:1.5px solid #e6e1da; padding:0 14px; font-size:16px; width:100%; outline:none; }
 .field:focus { border-color: var(--dark); }
 .muted { color: var(--muted); }
+
+body { font-family: var(--font-inter), system-ui, sans-serif; }
+[dir="rtl"] body { font-family: var(--font-ar), var(--font-inter), sans-serif; }
+[dir="rtl"] .flip { transform: scaleX(-1); }

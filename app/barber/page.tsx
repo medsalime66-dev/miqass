@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { supabase, friendlyError, type Barber, type Request, type Service } from "@/lib/supabase";
+import { supabase, friendlyError, type Barber, type Request, type Service, type Shop } from "@/lib/supabase";
 import { Logo } from "@/components/Header";
 import { Avatar } from "@/components/BarberStatus";
 
@@ -12,13 +12,16 @@ export default function BarberDashboard() {
   const [email, setEmail] = useState("barber@miqass.demo");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
+  const [shop, setShop] = useState<Shop & { owner_id: string | null } | null>(null);
+  const [uid, setUid] = useState("");
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || user.is_anonymous) { setMe(null); setReady(true); return; }
     const { data: b } = await supabase.from("barbers").select("*").eq("user_id", user.id).maybeSingle();
-    setMe(b); setReady(true);
+    setMe(b); setReady(true); setUid(user.id);
     if (!b) return;
+    supabase.from("shops").select("*").eq("id", b.shop_id).single().then(({ data }) => setShop(data));
     const [r, s] = await Promise.all([
       supabase.from("requests").select("*").eq("barber_id", b.id).in("status", ["pending", "accepted", "in_chair"]).order("created_at"),
       supabase.from("services").select("*").eq("barber_id", b.id),
@@ -50,6 +53,12 @@ export default function BarberDashboard() {
     if (!me) return;
     await supabase.from("barbers").update({ accepting: !me.accepting }).eq("id", me.id);
     load();
+  }
+
+  async function toggleShop() {
+    if (!shop) return;
+    const { error } = await supabase.from("shops").update({ is_open: !shop.is_open }).eq("id", shop.id);
+    if (error) setMsg(error.message); else setShop({ ...shop, is_open: !shop.is_open });
   }
 
   if (!ready) return <main><div className="h-16" /><div className="card h-[300px] animate-pulse" /></main>;
@@ -86,6 +95,14 @@ export default function BarberDashboard() {
         </div>
         <button onClick={toggle} className={`chip h-9 px-4 text-[13px] ${me.accepting ? "chip-free" : "chip-gray"}`}>{me.accepting ? "● Taking requests" : "Paused"}</button>
       </div>
+      {shop && shop.owner_id === uid && (
+        <div className="card mb-4 flex items-center justify-between p-4">
+          <div><div className="text-[15px] font-semibold">{shop.name}</div><div className="text-[12px] muted">You own this shop · customers see it {shop.is_open ? "open" : "closed"}</div></div>
+          <button onClick={toggleShop} role="switch" aria-checked={shop.is_open} aria-label="Shop open" className={`relative h-8 w-14 rounded-full ${shop.is_open ? "bg-[#1e1d1b]" : "bg-[#d9d4cd]"}`}>
+            <span className={`absolute top-1 h-6 w-6 rounded-full transition-all ${shop.is_open ? "right-1 bg-[#c8a986]" : "left-1 bg-white"}`} />
+          </button>
+        </div>
+      )}
       {msg && <p className="mb-3 rounded-xl bg-[#fbe5e3] p-3 text-[14px] text-[#a63a33]">{msg}</p>}
 
       <h2 className="mb-2 text-[13px] font-semibold uppercase tracking-wide muted">Now</h2>

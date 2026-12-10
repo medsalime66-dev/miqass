@@ -40,4 +40,4 @@ B after cancel (expect COOLDOWN) COOLDOWN:120
 ```
 
 ## Stack
-Next.js 15 (App Router) · Tailwind CSS · Supabase (`@supabase/ssr`) · Vercel. Photos from Unsplash.
+Next.js 15 (App Router) · Tailwind CSS · Supabase (`@supabase/ssr`) · Vercel. Photos from Unsplash. Deployed on Vercel from `main`.

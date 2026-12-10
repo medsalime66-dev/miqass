@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Miqass — skip the wait at the barber
 
-## Getting Started
+Built in 90 minutes at **Supabase Builder Day, Nouakchott (10 Dec 2026)**.
 
-First, run the development server:
+In Nouakchott you walk into a barbershop and wait without knowing for how long. With Miqass you see which barbers are free, pick a service at that barber's price, send a request, and get your **live place in line** on your phone. You walk in when it's your turn and pay at the salon.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## How it works
+1. **Customer** opens the app (no sign-up: anonymous Supabase session), picks an open shop, a barber and a service, and sends a request with name + phone.
+2. **Barber** sees the request instantly, accepts or declines.
+3. Accepted customers see "You're #N in line", updated live. The barber presses **Start** and **Finish**; the queue moves for everyone.
+4. After the cut the customer rates the barber (1–5 stars + "help him get better next time").
+
+## Supabase features used
+| Feature | Where |
+|---|---|
+| **Database (Postgres)** | `shops`, `barbers`, `services`, `requests`, `ratings` — `supabase/migrations/0001_schema.sql` |
+| **Row Level Security** | A customer can read only his own request; a barber only his own queue. Names and phones are never visible to other customers. |
+| **Database functions** | Every queue rule is enforced in Postgres (`supabase/migrations/0002_queue_rules.sql`): one live request per customer, 2-minute cooldown after cancelling, queue capacity (5 slots, +1 per 100 cuts at ★4.5+, max 8), accept / decline / start / finish, ratings. |
+| **Trigger** | keeps `barbers.waiting_count` / `in_chair` in sync so everyone can watch a barber without seeing other people's requests. |
+| **Realtime** | Home, shop, queue and barber dashboard update live (`postgres_changes` on `requests`, `barbers`, `shops`). |
+| **Auth** | Anonymous sign-in for customers, email + password for barbers. |
+
+## Try it
+- Customer: open the live link, tap **Elegance Barbers → Ahmed Salem**, send a request.
+- Barber: open `/barber` and sign in with `barber@miqass.demo` / `Miqass2026!` → accept, start, finish. Watch the customer screen update live.
+
+## Tests
+`node scripts/e2e-test.mjs` runs the whole flow against the database:
+```
+A create ok
+A second (expect ALREADY) ALREADY_IN_QUEUE
+B sees A rows: 0
+barber sees 1
+accept ok
+A snapshot {"slots":5,"waiting":1,"in_chair":false,"my_position":1}
+start ok
+finish ok
+rate ok
+B after cancel (expect COOLDOWN) COOLDOWN:120
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Stack
+Next.js 15 (App Router) · Tailwind CSS · Supabase (`@supabase/ssr`) · Vercel. Photos from Unsplash.

@@ -91,7 +91,7 @@ export default function OwnerPage() {
                 {services.filter((s) => s.barber_id === b.id).map((s) => (
                   <label key={s.id} className="flex h-12 items-center gap-3">
                     <span className="flex-1 text-[14px]">{t(s.name)}</span>
-                    <input type="number" min={0} step={10} defaultValue={s.price} className="field h-10 w-24 text-end"
+                    <input type="number" min={0} step={10} defaultValue={s.price} className="field h-10 text-end" style={{ width: 96 }}
                       onBlur={(e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v) && v !== s.price) rpc("set_price", { p_service: s.id, p_price: v }); }} aria-label={t(s.name)} />
                   </label>
                 ))}

@@ -1,10 +1,12 @@
 "use client";
 import { createBrowserClient } from "@supabase/ssr";
 
-export const supabase = createBrowserClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+// The URL and anon key are public by design (row level security protects the data).
+const URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xaoafkotxvsnqbdifjui.supabase.co";
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhhb2Fma290eHZzbnFiZGlmanVpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTkzMTgsImV4cCI6MjExMjQ3NTMxOH0.nFufkTRnr8RFART0vBRJC8hJY-A672DpF4XkXU69GX8";
+
+export const supabase = createBrowserClient(URL, ANON);
 
 /** Customers never fill a sign-up form: they get an anonymous session on first visit. */
 export async function ensureSession() {

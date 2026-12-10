@@ -1,4 +1,6 @@
+"use client";
 import Link from "next/link";
+import { useT } from "@/lib/i18n";
 
 export function Logo() {
   return (
@@ -12,12 +14,13 @@ export function Logo() {
 }
 
 export function TopBar({ title, back = "/" }: { title: string; back?: string }) {
+  const { t } = useT();
   return (
     <div className="flex h-16 items-center justify-between">
       <Link href={back} aria-label="Back" className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(70,50,30,.08)]">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <svg className="flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       </Link>
-      <span className="text-[18px] font-semibold">{title}</span>
+      <span className="text-[18px] font-semibold">{t(title)}</span>
       <span className="w-11" />
     </div>
   );

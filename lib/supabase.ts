@@ -25,11 +25,11 @@ const MESSAGES: Record<string, string> = {
   NOT_ALLOWED: "That action isn't allowed anymore.",
   CHAIR_BUSY: "Finish the current client first.",
 };
-export function friendlyError(e: { message?: string } | null): string {
+export function friendlyError(e: { message?: string } | null, t: (k: string, v?: Record<string, string | number>) => string = (k) => k): string {
   const msg = e?.message ?? "Something went wrong";
-  if (msg.startsWith("COOLDOWN:")) return `You just cancelled. Wait ${msg.split(":")[1]}s before a new request.`;
+  if (msg.includes("COOLDOWN:")) return t("You just cancelled. Wait {n}s before a new request.", { n: msg.split("COOLDOWN:")[1] });
   const code = Object.keys(MESSAGES).find((k) => msg.includes(k));
-  return code ? MESSAGES[code] : msg;
+  return code ? t(MESSAGES[code]) : msg;
 }
 
 export type Shop = { id: string; name: string; location_text: string | null; photo_url: string | null; is_open: boolean };

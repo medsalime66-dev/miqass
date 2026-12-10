@@ -3,11 +3,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase, ensureSession, type Shop, type Barber } from "@/lib/supabase";
 import { Logo } from "@/components/Header";
+import { useT } from "@/lib/i18n";
 
 export default function Home() {
   const [shops, setShops] = useState<Shop[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
   const [live, setLive] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     const load = async () => {
@@ -37,32 +39,32 @@ export default function Home() {
       <div className="flex h-16 items-center justify-between">
         <Logo />
         <div className="flex gap-2">
-          {live && <Link href="/queue" className="chip chip-tan h-8 px-3 text-[13px]">My queue →</Link>}
-          <Link href="/barber" className="chip chip-gray h-8 px-3 text-[13px]">I&apos;m a barber</Link>
+          {live && <Link href="/queue" className="chip chip-tan h-8 px-3 text-[13px]">{t("My queue →")}</Link>}
+          <Link href="/barber" className="chip chip-gray h-8 px-3 text-[13px]">{t("I'm a barber")}</Link>
         </div>
       </div>
 
       <section className="relative mt-2 h-[200px] overflow-hidden rounded-[20px] bg-cover bg-center" style={{ backgroundImage: "linear-gradient(90deg, rgba(20,16,12,.82), rgba(20,16,12,.15)), url(/img/hero.jpg)" }}>
-        <div className="absolute bottom-5 left-5 right-5 text-white">
-          <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight">Skip the wait<br />at the barber.</h1>
-          <p className="mt-2 text-[14px] text-white/85">Join your barber&apos;s queue from your phone. Walk in when it&apos;s your turn.</p>
+        <div className="absolute bottom-5 left-5 right-5 text-white" style={{ textShadow: "0 1px 8px rgba(0,0,0,.4)" }}>
+          <h1 className="text-[28px] font-bold leading-[1.15] tracking-tight">{t("Skip the wait")}<br />{t("at the barber.")}</h1>
+          <p className="mt-2 text-[14px] text-white/85">{t("Join your barber's queue from your phone. Walk in when it's your turn.")}</p>
         </div>
       </section>
 
       <div className="mt-4 grid grid-cols-3 gap-2 text-center text-[12px]">
-        {["Pick an open shop", "Choose barber & service", "Get your place in line"].map((t, i) => (
-          <div key={t} className="card px-2 py-3"><div className="mx-auto mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#f8ebe0] text-[12px] font-bold text-[#9a5f31]">{i + 1}</div>{t}</div>
+        {["Pick an open shop", "Choose barber & service", "Get your place in line"].map((label, i) => (
+          <div key={label} className="card px-2 py-3"><div className="mx-auto mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#f8ebe0] text-[12px] font-bold text-[#9a5f31]">{i + 1}</div>{t(label)}</div>
         ))}
       </div>
 
       <div className="card mt-3 flex items-center gap-3 px-4 py-3 text-[14px]">
         <span className="relative flex h-2.5 w-2.5"><span className="absolute h-full w-full animate-ping rounded-full bg-[#2e7d4f] opacity-60" /><span className="h-2.5 w-2.5 rounded-full bg-[#2e7d4f]" /></span>
-        <span><b>{barbers.reduce((n, b) => n + b.waiting_count + (b.in_chair ? 1 : 0), 0)}</b> people in queues right now · <b>{barbers.filter((b) => b.accepting && !b.in_chair && !b.waiting_count).length}</b> barbers free</span>
+        <span>{t("{n} people in queues right now · {f} barbers free", { n: barbers.reduce((n, b) => n + b.waiting_count + (b.in_chair ? 1 : 0), 0), f: barbers.filter((b) => b.accepting && !b.in_chair && !b.waiting_count).length })}</span>
       </div>
 
       <div className="mt-6 mb-3 flex items-baseline justify-between">
-        <h2 className="text-[17px] font-semibold">Barbershops near you</h2>
-        <span className="text-[13px] font-semibold text-[#9a5f31]">Open first</span>
+        <h2 className="text-[17px] font-semibold">{t("Barbershops near you")}</h2>
+        <span className="text-[13px] font-semibold text-[#9a5f31]">{t("Open first")}</span>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -73,11 +75,11 @@ export default function Home() {
               <div className="flex items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <div className="font-semibold">{s.name}</div>
-                  <div className="truncate text-[13px] muted">{s.location_text} · {count(s.id)} barbers</div>
+                  <div className="truncate text-[13px] muted">{s.location_text} · {t("{n} barbers", { n: count(s.id) })}</div>
                 </div>
                 {s.is_open ? (
-                  <span className={`chip ${free(s.id) ? "chip-free" : "chip-busy"}`}>{free(s.id) ? `${free(s.id)} free now` : "All busy"}</span>
-                ) : <span className="chip chip-gray">Closed</span>}
+                  <span className={`chip ${free(s.id) ? "chip-free" : "chip-busy"}`}>{free(s.id) ? t("{n} free now", { n: free(s.id) }) : t("All busy")}</span>
+                ) : <span className="chip chip-gray">{t("Closed")}</span>}
               </div>
             </div>
           );
@@ -85,7 +87,7 @@ export default function Home() {
         })}
         {!shops.length && <div className="card h-[180px] animate-pulse" />}
       </div>
-      <p className="mt-8 text-center text-[12px] muted">No payment in the app — you pay at the salon after your cut.</p>
+      <p className="mt-8 text-center text-[12px] muted">{t("No payment in the app — you pay at the salon after your cut.")}</p>
     </main>
   );
 }

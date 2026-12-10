@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { supabase, type Shop, type Barber } from "@/lib/supabase";
 import { TopBar } from "@/components/Header";
 import { Avatar, BarberStatus } from "@/components/BarberStatus";
+import { useT } from "@/lib/i18n";
 
 export default function ShopPage() {
   const { id } = useParams<{ id: string }>();
   const [shop, setShop] = useState<Shop | null>(null);
   const [barbers, setBarbers] = useState<Barber[]>([]);
+  const { t } = useT();
 
   useEffect(() => {
     const load = async () => {
@@ -34,14 +36,14 @@ export default function ShopPage() {
         <div className="p-4">
           <div className="flex items-center justify-between">
             <h1 className="text-[22px] font-bold tracking-tight">{shop?.name ?? " "}</h1>
-            {shop && <span className={`chip ${shop.is_open ? "chip-free" : "chip-gray"}`}>{shop.is_open ? "Open" : "Closed"}</span>}
+            {shop && <span className={`chip ${shop.is_open ? "chip-free" : "chip-gray"}`}>{shop.is_open ? t("Open") : t("Closed")}</span>}
           </div>
           <p className="mt-1 text-[13px] muted">📍 {shop?.location_text}</p>
         </div>
       </div>
       <div className="mt-6 mb-3 flex items-baseline justify-between">
-        <h2 className="text-[17px] font-semibold">Barbers</h2>
-        <span className="text-[13px] muted">Tap one to book · live</span>
+        <h2 className="text-[17px] font-semibold">{t("Barbers")}</h2>
+        <span className="text-[13px] muted">{t("Tap one to book · live")}</span>
       </div>
       <div className="flex flex-col gap-3">
         {barbers.map((b) => {
@@ -51,7 +53,7 @@ export default function ShopPage() {
               <Avatar src={b.photo_url} ring={ring} />
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{b.name}</div>
-                <div className="text-[12px] muted">Chair {b.chair_no} · ★ {Number(b.rating_avg).toFixed(1)} · {b.completed_count} cuts</div>
+                <div className="text-[12px] muted">{t("Chair {n}", { n: b.chair_no ?? "" })} · ★ {Number(b.rating_avg).toFixed(1)} · {t("{n} cuts", { n: b.completed_count })}</div>
               </div>
               <BarberStatus b={b} />
             </div>

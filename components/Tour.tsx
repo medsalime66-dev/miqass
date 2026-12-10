@@ -58,12 +58,17 @@ export function Tour({ open, close }: { open: boolean; close: () => void }) {
         <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
           {STEPS.map((_, n) => <span key={n} className={`h-1.5 rounded-full transition-all ${n === i ? "w-6 bg-[#1e1d1b]" : "w-1.5 bg-[#d9d4cd]"}`} />)}
         </div>
-        <div className="mt-5 flex gap-2">
-          {i > 0 && <button className="btn btn-soft h-12" onClick={() => setI(i - 1)}>{t("Back")}</button>}
-          {!last && <button className="btn btn-dark h-12" onClick={() => setI(i + 1)}>{t("Next")}</button>}
-          {last && <button className="btn btn-soft h-12" onClick={() => { close(); router.push("/barber?demo=1"); }}>{t("Try as barber")}</button>}
-          {last && <button className="btn btn-dark h-12" onClick={close}>{t("Book a barber")}</button>}
-        </div>
+        {!last ? (
+          <div className="mt-5 flex gap-2">
+            {i > 0 && <button className="btn btn-soft h-12 w-[40%]" onClick={() => setI(i - 1)}>{t("Back")}</button>}
+            <button className="btn btn-dark h-12" onClick={() => setI(i + 1)}>{t("Next")}</button>
+          </div>
+        ) : (
+          <div className="mt-5 flex flex-col gap-2">
+            <button className="btn btn-dark h-12" onClick={close}>{t("Book a barber")}</button>
+            <button className="btn btn-soft h-12" onClick={() => { close(); router.push("/barber"); }}>💈 {t("Try as barber")}</button>
+          </div>
+        )}
       </div>
     </div>
   );

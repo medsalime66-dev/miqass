@@ -42,7 +42,7 @@ const AR: Record<string, string> = {
   "Pick an open shop": "اختر محلًا مفتوحًا",
   "Choose barber & service": "اختر الحلاق والخدمة",
   "Get your place in line": "احصل على ترتيبك",
-  "{n} people in queues right now · {f} barbers free": "{n} في الطوابير الآن · {f} حلاقين متاحين",
+  "{n} people in queues right now · {f} barbers free": "{n} في الطوابير · {f} حلاقين متاحين",
   "Barbershops near you": "صالونات الحلاقة قربك",
   "Open first": "المفتوحة أولًا",
   "{n} barbers": "{n} حلاقين",
@@ -177,7 +177,7 @@ const FR: Record<string, string> = {
   "Pick an open shop": "Choisissez un salon ouvert",
   "Choose barber & service": "Barbier et prestation",
   "Get your place in line": "Votre place dans la file",
-  "{n} people in queues right now · {f} barbers free": "{n} personnes en file en ce moment · {f} barbiers libres",
+  "{n} people in queues right now · {f} barbers free": "{n} en file · {f} barbiers libres",
   "Barbershops near you": "Salons près de vous",
   "Open first": "Ouverts d'abord",
   "{n} barbers": "{n} barbiers",
@@ -280,7 +280,8 @@ const FR: Record<string, string> = {
   "You just cancelled. Wait {n}s before a new request.": "Vous venez d'annuler. Attendez {n} s avant une nouvelle demande.",
 };
 
-const DICTS: Record<Lang, Record<string, string>> = { en: {}, ar: AR, fr: FR };
+const EN: Record<string, string> = { "{n} people in queues right now · {f} barbers free": "{n} in queues now · {f} barbers free" };
+const DICTS: Record<Lang, Record<string, string>> = { en: EN, ar: AR, fr: FR };
 type T = (key: string, vars?: Record<string, string | number>) => string;
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: T }>({ lang: "en", setLang: () => {}, t: (k) => k });
 

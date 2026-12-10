@@ -26,3 +26,8 @@ body { font-family: var(--font-inter), system-ui, sans-serif; }
 [dir="rtl"] .flip { transform: scaleX(-1); }
 @keyframes tourIn { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 1024px) {
+  body { background: linear-gradient(135deg, #f3e9dc 0%, #faf6f1 55%, #efe6da 100%); }
+  .phone::-webkit-scrollbar { width: 0; }
+}

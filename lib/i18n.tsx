@@ -5,6 +5,13 @@ export type Lang = "en" | "ar" | "fr";
 
 // English text is the key. {x} placeholders are filled by t(key, { x }).
 const AR: Record<string, string> = {
+  "Try it on your phone": "جرّبه على هاتفك",
+  "Book Ahmed, then watch your place in line move live.": "احجز عند أحمد وشاهد ترتيبك يتحرك مباشرة.",
+  "Built on Supabase": "مبني على Supabase",
+  "Customers only ever see their own request.": "كل زبون يرى طلبه فقط.",
+  "Every queue rule runs inside Postgres.": "كل قواعد الطابور تعمل داخل Postgres.",
+  "Queues update on every phone instantly.": "الطوابير تتحدث على كل هاتف فورًا.",
+  "Anonymous for customers, email for barbers.": "دخول مجهول للزبائن، وبالبريد للحلاقين.",
   "How it works": "كيف يعمل",
   "Close": "إغلاق",
   "Back": "السابق",
@@ -146,6 +153,13 @@ const AR: Record<string, string> = {
 };
 
 const FR: Record<string, string> = {
+  "Try it on your phone": "Essayez sur votre téléphone",
+  "Book Ahmed, then watch your place in line move live.": "Réservez Ahmed et regardez votre place avancer en direct.",
+  "Built on Supabase": "Construit sur Supabase",
+  "Customers only ever see their own request.": "Chaque client ne voit que sa demande.",
+  "Every queue rule runs inside Postgres.": "Toutes les règles de file tournent dans Postgres.",
+  "Queues update on every phone instantly.": "Les files se mettent à jour partout, en direct.",
+  "Anonymous for customers, email for barbers.": "Anonyme pour les clients, e-mail pour les barbiers.",
   "How it works": "Comment ça marche",
   "Close": "Fermer",
   "Back": "Retour",
@@ -309,7 +323,7 @@ export function LangSwitch() {
   const { lang, setLang } = useT();
   const opts: [Lang, string][] = [["en", "EN"], ["ar", "ع"], ["fr", "FR"]];
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-[#1e1d1b] p-1 shadow-lg" role="group" aria-label="Language">
+    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 lg:bottom-6 lg:left-auto lg:end-6 lg:translate-x-0 rounded-full bg-[#1e1d1b] p-1 shadow-lg" role="group" aria-label="Language">
       {opts.map(([l, label]) => (
         <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
           className={`h-9 min-w-11 rounded-full px-3 text-[13px] font-semibold ${lang === l ? "bg-[#c8a986] text-[#1e1d1b]" : "text-white/80"}`}>{label}</button>
